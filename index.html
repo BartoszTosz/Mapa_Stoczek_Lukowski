@@ -82,16 +82,16 @@
       <div class="subrow" id="roadcats">
         <label><input type="checkbox" data-cat="glowne" checked> główne</label>
         <label><input type="checkbox" data-cat="powiatowe" checked> powiatowe</label>
-        <label><input type="checkbox" data-cat="lokalne" checked> lokalne</label>
-        <label><input type="checkbox" data-cat="dojazdowe" checked> dojazdowe</label>
-        <label><input type="checkbox" data-cat="polne" checked> polne</label>
+        <label><input type="checkbox" data-cat="lokalne"> lokalne</label>
+        <label><input type="checkbox" data-cat="dojazdowe"> dojazdowe</label>
+        <label><input type="checkbox" data-cat="polne"> polne</label>
       </div>
-      <div class="row"><input type="checkbox" id="tbldg" checked><label for="tbldg">Zabudowania</label></div>
+      <div class="row"><input type="checkbox" id="tbldg"><label for="tbldg">Zabudowania</label></div>
       <div class="row"><input type="checkbox" id="trail" checked><label for="trail">Kolej</label></div>
       <div class="row"><input type="checkbox" id="twater" checked><label for="twater">Woda (rzeki, jeziora, bagna)</label></div>
       <div class="row"><input type="checkbox" id="tforest" checked><label for="tforest">Lasy</label></div>
       <div class="row"><input type="checkbox" id="tland" checked><label for="tland">Pokrycie terenu (pola, łąki)</label></div>
-      <div class="row"><input type="checkbox" id="treserve" checked><label for="treserve">Rezerwaty przyrody</label></div>
+      <div class="row"><input type="checkbox" id="treserve"><label for="treserve">Rezerwaty przyrody</label></div>
     </div>
 
     <div class="grp">
@@ -306,10 +306,14 @@ map.on("load",()=>{
 
   // Zbiorcze przełączanie opcji mapy
   const allBoxes=()=>[...document.querySelectorAll('.panel input[type=checkbox]')];
-  function setAll(state){
-    allBoxes().forEach(c=>{c.checked=state;});
+  function applyLayerSettings(){
     allBoxes().forEach(c=>c.dispatchEvent(new Event("change")));
   }
+  function setAll(state){
+    allBoxes().forEach(c=>{c.checked=state;});
+    applyLayerSettings();
+  }
+  applyLayerSettings();
   document.getElementById("allOn").onclick=()=>setAll(true);
   document.getElementById("allOff").onclick=()=>setAll(false);
 
