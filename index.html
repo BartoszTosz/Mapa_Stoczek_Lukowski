@@ -27,8 +27,8 @@
   .row{display:flex;align-items:center;gap:8px;font-size:13px;color:#2a3038;margin:6px 0}
   .row input{accent-color:#0b3d6e;width:15px;height:15px}
   .allnone{display:flex;gap:8px;margin:0 0 8px}
-  .allnone button{flex:1;font:600 12px/1 inherit;color:#0b3d6e;background:#eef2f6;
-    border:1px solid #cfdae4;border-radius:7px;padding:6px 0;cursor:pointer}
+  .allnone button{flex:1;font:600 12px/1.3 "Segoe UI",Roboto,Arial,sans-serif;color:#0b3d6e;background:#eef2f6;
+    border:1px solid #cfdae4;border-radius:7px;padding:6px 8px;cursor:pointer}
   .allnone button:hover{background:#e2e9f0}
   .subrow{margin:1px 0 6px 24px;display:flex;flex-wrap:wrap;gap:3px 12px;font-size:12px;color:#2a3038}
   .subrow label{display:flex;align-items:center;gap:5px;cursor:pointer}
@@ -71,11 +71,11 @@
 <body>
 <div id="map"></div>
 <div class="panel">
-  <button class="panel-toggle" type="button" aria-expanded="false" aria-controls="panel-content">Warstwy i legenda ▴</button>
+  <button class="panel-toggle" type="button" aria-expanded="false" aria-controls="panel-content">Ustawienia mapy ▴</button>
   <div class="panel-content" id="panel-content">
     <h1>Gmina Stoczek Łukowski</h1>
     <p class="sub">Wszystkie miejscowości gminy. Bez podkładu.</p>
-    <div class="allnone"><button id="allOn">Wszystko</button><button id="allOff">Nic</button></div>
+    <div class="allnone"><button id="allOn">Pokaż wszystkie warstwy</button><button id="allOff">Tylko granica i miejscowości</button></div>
 
     <div class="grp">
       <div class="row"><input type="checkbox" id="troads" checked><label for="troads">Drogi</label></div>
@@ -95,7 +95,7 @@
     </div>
 
     <div class="grp">
-      <div class="row"><input type="checkbox" id="tnames" checked><label for="tnames">Nazwy miejscowości</label></div>
+      <div class="row"><input type="checkbox" id="tnames"><label for="tnames">Nazwy miejscowości</label></div>
       <div class="row"><input type="checkbox" id="ttown" checked><label for="ttown">Obszar miasta</label></div>
     </div>
 
@@ -217,12 +217,12 @@ const map=new maplibregl.Map({
 
       {id:"town-line",type:"line",source:"town",paint:{"line-color":"#0b3d6e","line-width":2}},
       {id:"pts-circle",type:"circle",source:"pts",
-        paint:{"circle-radius":["case",["==",["get","town"],1],6.5,4.5],
+        paint:{"circle-radius":["case",["==",["get","town"],1],4.5,3],
                "circle-color":["case",["==",["get","town"],1],"#0b3d6e","#ffffff"],
                "circle-stroke-color":["case",["==",["get","town"],1],"#ffffff","#141414"],
-               "circle-stroke-width":["case",["==",["get","town"],1],2,1.6]}},
+               "circle-stroke-width":["case",["==",["get","town"],1],1.5,1.2]}},
       {id:"pts-label",type:"symbol",source:"pts",
-        layout:{"text-field":["get","name"],"text-font":["Open Sans Bold"],
+        layout:{visibility:"none","text-field":["get","name"],"text-font":["Open Sans Bold"],
                 "text-size":["case",["==",["get","town"],1],12.5,10],
                 "text-variable-anchor":["top","bottom","left","right"],
                 "text-radial-offset":0.8,"text-justify":"auto",
@@ -241,7 +241,7 @@ const panelToggle=document.querySelector(".panel-toggle");
 panelToggle.addEventListener("click",()=>{
   const expanded=panelToggle.getAttribute("aria-expanded")==="true";
   panelToggle.setAttribute("aria-expanded",String(!expanded));
-  panelToggle.textContent=expanded?"Warstwy i legenda ▴":"Warstwy i legenda ▾";
+  panelToggle.textContent=expanded?"Ustawienia mapy ▴":"Ustawienia mapy ▾";
 });
 const mapSizeObserver=new ResizeObserver(()=>map.resize());
 mapSizeObserver.observe(map.getContainer());
@@ -304,7 +304,7 @@ map.on("load",()=>{
   vis("treserve",["reserve-fill","reserve-line"]);
   vis("trail",["rail-base","rail-dash"]);
 
-  // master Wszystko / Nic
+  // Zbiorcze przełączanie opcji mapy
   const allBoxes=()=>[...document.querySelectorAll('.panel input[type=checkbox]')];
   function setAll(state){
     allBoxes().forEach(c=>{c.checked=state;});
