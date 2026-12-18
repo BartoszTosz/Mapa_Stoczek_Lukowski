@@ -310,7 +310,7 @@ map.on("load",()=>{
     allBoxes().forEach(c=>c.dispatchEvent(new Event("change")));
   }
   function setAll(state){
-    allBoxes().forEach(c=>{c.checked=state;});
+    allBoxes().filter(c=>!state || c.id!=="thypso").forEach(c=>{c.checked=state;});
     applyLayerSettings();
   }
   applyLayerSettings();
