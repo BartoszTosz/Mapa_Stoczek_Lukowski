@@ -223,12 +223,12 @@ const map=new maplibregl.Map({
                "circle-stroke-width":["case",["==",["get","town"],1],1.5,1.2]}},
       {id:"pts-label",type:"symbol",source:"pts",
         layout:{visibility:"none","text-field":["get","name"],"text-font":["Open Sans Bold"],
-                "text-size":["case",["==",["get","town"],1],12.5,10],
+                "text-size":["case",["==",["get","town"],1],10.5,8.5],
                 "text-variable-anchor":["top","bottom","left","right"],
                 "text-radial-offset":0.8,"text-justify":"auto",
                 "symbol-sort-key":["case",["==",["get","town"],1],0,1],
                 "icon-image":["case",["==",["get","town"],1],"labelbg-town","labelbg"],
-                "icon-text-fit":"both","icon-text-fit-padding":[1,5,1,5],
+                "icon-text-fit":"both","icon-text-fit-padding":[0,2,0,2],
                 "icon-optional":false,"text-optional":false},
         paint:{"text-color":["case",["==",["get","town"],1],"#ffffff","#141414"],
                "text-halo-color":["case",["==",["get","town"],1],"#0b3d6e","#ffffff"],
@@ -250,14 +250,14 @@ map.addControl(new maplibregl.ScaleControl({unit:"metric"}),"bottom-right");
 
 // tło-kafelek pod etykiety: zaokrąglona ramka (canvas), 9-patch (narożniki stałe, środek rozciągany)
 function chip(fill,stroke){
-  const s=48, lw=5, r=7, p=lw/2, c=document.createElement("canvas");
+  const s=48, lw=2, r=5, p=lw/2, c=document.createElement("canvas");
   c.width=c.height=s; const ctx=c.getContext("2d");
   ctx.beginPath(); ctx.roundRect(p,p,s-lw,s-lw,r);
   ctx.fillStyle=fill; ctx.fill(); ctx.lineWidth=lw; ctx.strokeStyle=stroke; ctx.stroke();
   const im=ctx.getImageData(0,0,s,s);
   return {width:s,height:s,data:new Uint8Array(im.data.buffer)};
 }
-const CHIP_OPT={pixelRatio:2,stretchX:[[16,32]],stretchY:[[16,32]],content:[16,16,32,32]};
+const CHIP_OPT={pixelRatio:2,stretchX:[[8,40]],stretchY:[[8,40]],content:[8,8,40,40]};
 function addLabelBgs(){
   if(!map.hasImage("labelbg"))      map.addImage("labelbg",     chip("#ffffff","#141414"),CHIP_OPT);
   if(!map.hasImage("labelbg-town")) map.addImage("labelbg-town",chip("#0b3d6e","#072a45"),CHIP_OPT);
