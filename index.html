@@ -60,7 +60,7 @@
   .leg .sw.forest{background:#a5bfa2;border:1px solid #78977c}
   .leg .sw.bldg{background:#c9b297}
   .leg .sw.road{background:#ad7047}
-  .leg .sw.pole{background:#ebe5d3;border:1px solid #d8cdb5}
+  .leg .sw.pole{background:#dcc696;border:1px solid #ae9260}
   .leg .sw.laka{background:#dfe7d2;border:1px solid #b8c8a9}
   .leg .sw.res{background:#d4e0ce;border:1px dashed #456c51}
   .leg .sw.rail{background:repeating-linear-gradient(90deg,#45534e 0 3px,#f4f1e8 3px 6px)}
@@ -180,7 +180,7 @@ const map=new maplibregl.Map({
     layers:[
       {id:"bg",type:"background",paint:{"background-color":"#eae8db"}},
       {id:"landcover-fill",type:"fill",source:"landcover",
-        paint:{"fill-color":["match",["get","lc"],"farmland","#ebe5d3","meadow","#dfe7d2",
+        paint:{"fill-color":["match",["get","lc"],"farmland","#dcc696","meadow","#dfe7d2",
                  "orchard","#d1ddc2","farmyard","#dfd4bf","scrub","#d2d9c4","#e6e3d4"],
                "fill-opacity":1}},
       {id:"hill",type:"hillshade",source:"dem",layout:{visibility:"none"},
