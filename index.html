@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gmina Stoczek Łukowski - miejscowości</title>
+<title>Gmina Stoczek Łukowski – interaktywna mapa</title>
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pl_PL">
 <meta property="og:title" content="Gmina Stoczek Łukowski – interaktywna mapa">
 <meta property="og:url" content="https://bartosztosz.github.io/Mapa_Stoczek_Lukowski/">
-<meta property="og:image" content="https://bartosztosz.github.io/Mapa_Stoczek_Lukowski/podglad-mapy-v5.png">
+<meta property="og:image" content="https://bartosztosz.github.io/Mapa_Stoczek_Lukowski/podglad-mapy-v6.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -60,12 +60,16 @@
   .leg .sw.forest{background:#a5bfa2;border:1px solid #78977c}
   .leg .sw.bldg{background:#a7737d;border:1px solid #754550}
   .leg .sw.road{background:#a26840}
+  .leg .sw.town-outline{background:#e2d7e1;border:2px solid #5b3e69;margin-right:6px}
   .leg .sw.pole{background:#dcc696;border:1px solid #ae9260}
   .leg .sw.laka{background:#d8e6cb;border:1px solid #b8c8a9}
   .leg .sw.sad{background:#d1ddc2;border:1px solid #aebd9c}
   .leg .sw.zar{background:#d2d9c4;border:1px solid #a6ae97}
   .leg .sw.res{background:#d4e0ce;border:1px dashed #456c51}
   .leg .sw.rail{background:repeating-linear-gradient(90deg,#45534e 0 3px,#f4f1e8 3px 6px)}
+  .town-chip{padding:1px 4px;background:#24534b;color:#fff;border:1px solid #183b34;border-radius:3px;
+    font:700 12px/1.2 "Open Sans","Segoe UI",Roboto,Arial,sans-serif;pointer-events:none;white-space:nowrap;z-index:2}
+  .town-chip[hidden]{display:none}
   .panel-toggle{display:none}
   @media (max-width:767px), (max-width:950px) and (max-height:500px){
     body{display:grid;grid-template-rows:minmax(0,1fr) auto;height:100dvh}
@@ -126,7 +130,8 @@
 
     <div class="leg">
       <h2 class="leg-title">Legenda</h2>
-      <div class="legrow"><span class="d city"></span>Stoczek Łukowski (miasto, z obrysem)</div>
+      <div class="legrow"><span class="d city"></span>Stoczek Łukowski (miasto)</div>
+      <div class="legrow"><span class="sw town-outline"></span>Obszar miasta</div>
       <div class="legrow"><span class="d vil"></span>wieś</div>
       <div class="legswatches">
         <span class="li"><span class="sw water"></span>rzeki i jeziora</span>
@@ -163,7 +168,7 @@ const INITIAL_PADDING=64;
 const map=new maplibregl.Map({
   container:"map",
   bounds:INITIAL_BOUNDS, fitBoundsOptions:{padding:INITIAL_PADDING},
-  maxZoom:14,
+  maxZoom:17,
   style:{
     version:8,
     glyphs:"https://fonts.openmaptiles.org/{fontstack}/{range}.pbf",
@@ -240,9 +245,9 @@ const map=new maplibregl.Map({
       {id:"mask",type:"fill",source:"mask",paint:{"fill-color":"#f4f1e8","fill-opacity":1}},
       {id:"outer-line",type:"line",source:"outer",
         paint:{"line-color":"#617b65","line-width":1.1,"line-opacity":.75}},
-      {id:"town-fill",type:"fill",source:"town",paint:{"fill-color":"#24534b","fill-opacity":.09}},
+      {id:"town-fill",type:"fill",source:"town",paint:{"fill-color":"#876b93","fill-opacity":.14}},
 
-      {id:"town-line",type:"line",source:"town",paint:{"line-color":"#24534b","line-width":2}},
+      {id:"town-line",type:"line",source:"town",layout:{"line-join":"round"},paint:{"line-color":"#5b3e69","line-width":2.5}},
       {id:"pts-circle",type:"circle",source:"pts",
         paint:{"circle-radius":["case",["==",["get","town"],1],4.5,3],
                "circle-color":["case",["==",["get","town"],1],"#24534b","#ffffff"],
@@ -256,18 +261,11 @@ const map=new maplibregl.Map({
         paint:{"text-color":"#2d6377","text-halo-color":"#f4f1e8","text-halo-width":1.1}},
       {id:"pts-label-village",type:"symbol",source:"pts",minzoom:14,
         filter:["!=",["get","town"],1],
-        layout:{"text-field":["get","name"],"text-font":["Open Sans Bold"],"text-size":9,
+        layout:{"text-field":["get","name"],"text-font":["Open Sans Bold"],"text-size":["interpolate",["linear"],["zoom"],9,11,11,12,13,14,15,17,17,19],
                 "text-variable-anchor":["top","bottom","left","right"],"text-radial-offset":0.8,
                 "text-justify":"auto","icon-image":"labelbg","icon-text-fit":"both",
                 "icon-text-fit-padding":[0,2,0,2]},
-        paint:{"text-color":"#203d35","text-halo-color":"#ffffff","text-halo-width":0.6}},
-      {id:"pts-label-town",type:"symbol",source:"pts",
-        filter:["==",["get","town"],1],
-        layout:{"text-field":["get","name"],"text-font":["Open Sans Bold"],"text-size":12,
-                "text-anchor":"top","text-offset":[0,0.65],"text-allow-overlap":true,
-                "icon-allow-overlap":true,"icon-image":"labelbg-town","icon-text-fit":"both",
-                "icon-text-fit-padding":[1,4,1,4]},
-        paint:{"text-color":"#ffffff","text-halo-color":"#24534b","text-halo-width":0.6}}
+        paint:{"text-color":"#203d35","text-halo-color":"#ffffff","text-halo-width":0.6}}
     ]
   }
 });
@@ -339,7 +337,24 @@ map.on("load",()=>{
     layers.forEach(l=>map.setLayoutProperty(l,"visibility",v));
   };
   vis("thypso",["hypso"]);
-  vis("tnames",["pts-label-town","pts-label-village"]);
+  const townChip=document.createElement("span");
+  townChip.className="town-chip";
+  const townPoint=G.places.find(p=>p.town===1);
+  if(townPoint){
+    townChip.textContent=townPoint.name;
+    new maplibregl.Marker({element:townChip,anchor:"top",offset:[0,8]})
+      .setLngLat([townPoint.lon,townPoint.lat]).addTo(map);
+  }
+  function resizeTownLabel(){
+    const zoom=map.getZoom();
+    townChip.style.fontSize=Math.min(19,12+Math.max(0,zoom-12)*1.4)+"px";
+  }
+  resizeTownLabel();
+  map.on("zoom",resizeTownLabel);
+  document.getElementById("tnames").onchange=e=>{
+    townChip.hidden=!e.target.checked;
+    map.setLayoutProperty("pts-label-village","visibility",e.target.checked?"visible":"none");
+  };
   vis("ttown",["town-fill","town-line"]);
   const landMaster=document.getElementById("tland");
   const landCats=document.getElementById("landcats");
