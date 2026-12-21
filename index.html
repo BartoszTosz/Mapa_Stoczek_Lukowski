@@ -62,6 +62,8 @@
   .leg .sw.road{background:#a26840}
   .leg .sw.pole{background:#dcc696;border:1px solid #ae9260}
   .leg .sw.laka{background:#d8e6cb;border:1px solid #b8c8a9}
+  .leg .sw.sad{background:#d1ddc2;border:1px solid #aebd9c}
+  .leg .sw.zar{background:#d2d9c4;border:1px solid #a6ae97}
   .leg .sw.res{background:#d4e0ce;border:1px dashed #456c51}
   .leg .sw.rail{background:repeating-linear-gradient(90deg,#45534e 0 3px,#f4f1e8 3px 6px)}
   .panel-toggle{display:none}
@@ -102,7 +104,13 @@
       <div class="row"><input type="checkbox" id="trail" checked><label for="trail">Kolej</label></div>
       <div class="row"><input type="checkbox" id="twater" checked><label for="twater">Woda (rzeki, jeziora, bagna)</label></div>
       <div class="row"><input type="checkbox" id="tforest" checked><label for="tforest">Lasy</label></div>
-      <div class="row"><input type="checkbox" id="tland" checked><label for="tland">Pokrycie terenu (pola, łąki)</label></div>
+      <div class="row"><input type="checkbox" id="tland" checked aria-controls="landcats"><label for="tland">Pokrycie terenu</label></div>
+      <div class="subrow" id="landcats" role="group" aria-label="Kategorie pokrycia terenu">
+        <label><input type="checkbox" data-lc="farmland" checked> pola</label>
+        <label><input type="checkbox" data-lc="meadow" checked> łąki</label>
+        <label><input type="checkbox" data-lc="orchard" checked> sady</label>
+        <label><input type="checkbox" data-lc="scrub" checked> zarośla</label>
+      </div>
       <div class="row"><input type="checkbox" id="treserve" checked><label for="treserve">Rezerwaty przyrody</label></div>
     </div>
 
@@ -128,6 +136,8 @@
         <span class="li"><span class="sw road"></span>drogi</span>
         <span class="li"><span class="sw pole"></span>pole</span>
         <span class="li"><span class="sw laka"></span>łąka</span>
+        <span class="li"><span class="sw sad"></span>sad</span>
+        <span class="li"><span class="sw zar"></span>zarośla</span>
         <span class="li"><span class="sw res"></span>rezerwat</span>
         <span class="li"><span class="sw rail"></span>kolej</span>
       </div>
@@ -331,7 +341,19 @@ map.on("load",()=>{
   vis("thypso",["hypso"]);
   vis("tnames",["pts-label-town","pts-label-village"]);
   vis("ttown",["town-fill","town-line"]);
-  vis("tland",["landcover-fill"]);
+  const landMaster=document.getElementById("tland");
+  const landCats=document.getElementById("landcats");
+  const landInputs=[...landCats.querySelectorAll("input[data-lc]")];
+  function landFilter(){
+    const enabled=landMaster.checked;
+    const selected=landInputs.filter(c=>c.checked).map(c=>c.dataset.lc);
+    landCats.classList.toggle("off",!enabled);
+    landInputs.forEach(c=>{c.disabled=!enabled;});
+    map.setLayoutProperty("landcover-fill","visibility",enabled&&selected.length?"visible":"none");
+    map.setFilter("landcover-fill",["in",["get","lc"],["literal",selected]]);
+  }
+  landMaster.onchange=landFilter;
+  landInputs.forEach(c=>c.onchange=landFilter);
   vis("treserve",["reserve-fill","reserve-line"]);
   vis("trail",["rail-base","rail-dash"]);
 
