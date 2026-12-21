@@ -7,10 +7,9 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pl_PL">
 <meta property="og:title" content="Gmina Stoczek Łukowski – interaktywna mapa">
-<meta property="og:description" content="Miejscowości, drogi, kolej i krajobraz gminy Stoczek Łukowski.">
 <meta property="og:url" content="https://bartosztosz.github.io/Mapa_Stoczek_Lukowski/">
-<meta property="og:image" content="https://bartosztosz.github.io/Mapa_Stoczek_Lukowski/podglad-mapy-v3.jpg">
-<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image" content="https://bartosztosz.github.io/Mapa_Stoczek_Lukowski/podglad-mapy-v4.png">
+<meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Mapa Stoczka Łukowskiego i gminy z miejscowościami, lasami, rzekami, drogami i koleją">
@@ -107,7 +106,7 @@
     </div>
 
     <div class="grp">
-      <div class="row"><input type="checkbox" id="tnames"><label for="tnames">Nazwy miejscowości</label></div>
+      <div class="row"><input type="checkbox" id="tnames" checked><label for="tnames">Nazwy miejscowości</label></div>
       <div class="row"><input type="checkbox" id="ttown" checked><label for="ttown">Obszar miasta</label></div>
     </div>
 
@@ -147,9 +146,11 @@ const ptsFC={type:"FeatureCollection",features:G.places.map(p=>({type:"Feature",
 let mnx=180,mxx=-180,mny=90,mxy=-90;
 G.outer.forEach(([x,y])=>{mnx=Math.min(mnx,x);mxx=Math.max(mxx,x);mny=Math.min(mny,y);mxy=Math.max(mxy,y)});
 
+const INITIAL_BOUNDS=[[mnx,mny],[mxx,mxy]];
+const INITIAL_PADDING=64;
 const map=new maplibregl.Map({
   container:"map",
-  bounds:[[mnx,mny],[mxx,mxy]], fitBoundsOptions:{padding:64},
+  bounds:INITIAL_BOUNDS, fitBoundsOptions:{padding:INITIAL_PADDING},
   maxZoom:14,
   style:{
     version:8,
@@ -167,7 +168,8 @@ const map=new maplibregl.Map({
         : {type:"image",url:"data:image/png;base64,iVBORw0KGgo=",coordinates:[[0,0],[0,0],[0,0],[0,0]]},
       builtup:{type:"geojson",data:window.BUILTUP||{type:"FeatureCollection",features:[]}},
       forest:{type:"geojson",data:window.FOREST||{type:"FeatureCollection",features:[]}},
-      roads:{type:"geojson",data:window.ROADS||{type:"FeatureCollection",features:[]}},
+      roads:{type:"geojson",data:window.ROADS||{type:"FeatureCollection",features:[]},
+        attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'},
       bldg:{type:"geojson",data:window.BLDG||{type:"FeatureCollection",features:[]}},
       rivers:{type:"geojson",data:window.WATER?WATER.rivers:{type:"FeatureCollection",features:[]}},
       lakes:{type:"geojson",data:window.WATER?WATER.lakes:{type:"FeatureCollection",features:[]}},
@@ -240,18 +242,20 @@ const map=new maplibregl.Map({
       {id:"river-label-tributary",type:"symbol",source:"riverLabels",minzoom:12.4,
         filter:["==",["get","main"],0],layout:{"symbol-placement":"line-center","text-field":["get","name"],"text-font":["Open Sans Italic"],"text-rotation-alignment":"map","text-keep-upright":true,"text-max-angle":42,"text-letter-spacing":0.025,"text-offset":[0,-0.65],"text-size":12},
         paint:{"text-color":"#2d6377","text-halo-color":"#f4f1e8","text-halo-width":1.1}},
-      {id:"pts-label",type:"symbol",source:"pts",
-        layout:{visibility:"none","text-field":["get","name"],"text-font":["Open Sans Bold"],
-                "text-size":["case",["==",["get","town"],1],10.5,8.5],
-                "text-variable-anchor":["top","bottom","left","right"],
-                "text-radial-offset":0.8,"text-justify":"auto",
-                "symbol-sort-key":["case",["==",["get","town"],1],0,1],
-                "icon-image":["case",["==",["get","town"],1],"labelbg-town","labelbg"],
-                "icon-text-fit":"both","icon-text-fit-padding":[0,2,0,2],
-                "icon-optional":false,"text-optional":false},
-        paint:{"text-color":["case",["==",["get","town"],1],"#ffffff","#203d35"],
-               "text-halo-color":["case",["==",["get","town"],1],"#24534b","#ffffff"],
-               "text-halo-width":0.6}}
+      {id:"pts-label-village",type:"symbol",source:"pts",minzoom:14,
+        filter:["!=",["get","town"],1],
+        layout:{"text-field":["get","name"],"text-font":["Open Sans Bold"],"text-size":9,
+                "text-variable-anchor":["top","bottom","left","right"],"text-radial-offset":0.8,
+                "text-justify":"auto","icon-image":"labelbg","icon-text-fit":"both",
+                "icon-text-fit-padding":[0,2,0,2]},
+        paint:{"text-color":"#203d35","text-halo-color":"#ffffff","text-halo-width":0.6}},
+      {id:"pts-label-town",type:"symbol",source:"pts",
+        filter:["==",["get","town"],1],
+        layout:{"text-field":["get","name"],"text-font":["Open Sans Bold"],"text-size":12,
+                "text-anchor":"top","text-offset":[0,0.65],"text-allow-overlap":true,
+                "icon-allow-overlap":true,"icon-image":"labelbg-town","icon-text-fit":"both",
+                "icon-text-fit-padding":[1,4,1,4]},
+        paint:{"text-color":"#ffffff","text-halo-color":"#24534b","text-halo-width":0.6}}
     ]
   }
 });
@@ -285,6 +289,12 @@ map.on("styleimagemissing",addLabelBgs);
 
 map.on("load",()=>{
   addLabelBgs();
+  function updateVillageZoom(){
+    const overview=map.cameraForBounds(INITIAL_BOUNDS,{padding:INITIAL_PADDING});
+    if(overview) map.setLayerZoomRange("pts-label-village",Math.min(map.getMaxZoom()-0.05,overview.zoom+0.65),24);
+  }
+  updateVillageZoom();
+  map.on("resize",updateVillageZoom);
   document.getElementById("thill").onchange=e=>
     map.setLayoutProperty("hill","visibility",e.target.checked?"visible":"none");
   const WATER_LAYERS=["wetland-fill","wetland-line","lakes-fill","lakes-line","rivers-line","river-label-main","river-label-tributary"];
@@ -317,7 +327,7 @@ map.on("load",()=>{
     layers.forEach(l=>map.setLayoutProperty(l,"visibility",v));
   };
   vis("thypso",["hypso"]);
-  vis("tnames",["pts-label"]);
+  vis("tnames",["pts-label-town","pts-label-village"]);
   vis("ttown",["town-fill","town-line"]);
   vis("tland",["landcover-fill"]);
   vis("treserve",["reserve-fill","reserve-line"]);
